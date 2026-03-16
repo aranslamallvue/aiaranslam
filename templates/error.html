@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error - Meeting Availability Finder</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .error-card {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            max-width: 500px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        h2 { color: #d13438; margin-bottom: 12px; }
+        p { color: #605e5c; font-size: 14px; line-height: 1.6; }
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 24px;
+            background: #0078d4;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        a:hover { background: #005a9e; }
+    </style>
+</head>
+<body>
+    <div class="error-card">
+        <h2>Authentication Error</h2>
+        <p><strong>{{ error }}</strong></p>
+        <p>{{ description }}</p>
+        <a href="/">Back to Home</a>
+    </div>
+</body>
+</html>
