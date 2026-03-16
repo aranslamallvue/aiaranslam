@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meeting Availability Finder</title>
+    <style>
+        :root {
+            --primary: #0078d4;
+            --primary-dark: #005a9e;
+            --primary-light: #deecf9;
+            --bg: #f5f5f5;
+            --card-bg: #ffffff;
+            --text: #323130;
+            --text-secondary: #605e5c;
+            --border: #e1dfdd;
+            --success: #107c10;
+            --radius: 8px;
+            --shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: background 0.15s, transform 0.1s;
+        }
+
+        .btn:active { transform: scale(0.98); }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover { background: var(--primary-dark); }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+        .btn-secondary:hover { background: var(--primary-light); }
+
+        .btn-white {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+        .btn-white:hover { background: rgba(255,255,255,0.25); }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        .btn-success:hover { background: #0b5e0b; }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 6px 10px;
+        }
+        .btn-ghost:hover { background: var(--border); }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .login-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - 120px);
+            text-align: center;
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 48px;
+            box-shadow: var(--shadow);
+            max-width: 480px;
+        }
+
+        .login-card h2 {
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .login-card p {
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            font-size: 15px;
+        }
+
+        .login-card .btn { font-size: 16px; padding: 12px 32px; }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            font-size: 18px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--text);
+            transition: border 0.15s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary-light);
+        }
+
+        .duration-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .duration-option {
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s;
+            background: white;
+        }
+
+        .duration-option:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .duration-option.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            font-weight: 600;
+        }
+
+        .duration-option .time {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .duration-option .label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .user-search-container { position: relative; }
+
+        .user-search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+        }
+
+        .user-search-results.visible { display: block; }
+
+        .user-result-item {
+            padding: 10px 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .user-result-item:last-child { border-bottom: none; }
+        .user-result-item:hover { background: var(--primary-light); }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .user-info .name { font-weight: 600; font-size: 14px; }
+        .user-info .email { font-size: 12px; color: var(--text-secondary); }
+
+        .selected-users {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .user-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .user-chip .remove {
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1;
+            opacity: 0.6;
+        }
+
+        .user-chip .remove:hover { opacity: 1; }
+
+        .results-section { display: none; }
+        .results-section.visible { display: block; }
+
+        .copy-area {
+            background: #fafafa;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            max-height: 500px;
+            overflow-y: auto;
+            user-select: all;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .results-summary {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .day-card {
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .day-header {
+            background: var(--primary-light);
+            padding: 10px 16px;
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--primary-dark);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .day-slots {
+            padding: 12px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .time-slot {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #f0f9f0;
+            border: 1px solid #b7e1b7;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #1a5c1a;
+            font-weight: 500;
+        }
+
+        .tab-bar {
+            display: flex;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 16px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.15s;
+        }
+
+        .tab:hover { color: var(--text); }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            font-weight: 600;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(255,255,255,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .loading-overlay.visible {
+            display: flex;
+        }
+
+        .loading-overlay .spinner {
+            width: 40px;
+            height: 40px;
+            border-width: 3px;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+
+        .no-results p { margin-top: 8px; font-size: 14px; }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--text);
+            color: white;
+            padding: 12px 20px;
+            border-radius: var(--radius);
+            font-size: 14px;
+            z-index: 2000;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s;
+        }
+
+        .toast.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 12px; }
+            .duration-grid { grid-template-columns: repeat(2, 1fr); }
+            .form-row { flex-direction: column; }
+            .header { padding: 12px 16px; }
+            .header h1 { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Meeting Availability Finder</h1>
+    <div class="header-right">
+        {% if authenticated %}
+            <a href="/logout" class="btn btn-white">Sign Out</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container">
+    {% if not authenticated %}
+    <div class="login-screen">
+        <div class="login-card">
+            <h2>Find Meeting Times</h2>
+            <p>
+                Connect your Microsoft 365 account to find available meeting times
+                across your team's calendars. Select participants, choose a meeting
+                duration, and get copy-paste ready time slots.
+            </p>
+            <a href="/login" class="btn btn-primary">
+                <svg width="20" height="20" viewBox="0 0 21 21" fill="currentColor"><path d="M0 0h10v10H0zm11 0h10v10H11zM0 11h10v10H0zm11 0h10v10H11z"/></svg>
+                Sign in with Microsoft
+            </a>
+        </div>
+    </div>
+    {% else %}
+
+    <!-- Step 1: Meeting Duration -->
+    <div class="card">
+        <h2><span class="step-number">1</span> Meeting Duration</h2>
+        <div class="duration-grid">
+            <div class="duration-option" data-duration="15" onclick="selectDuration(this)">
+                <div class="time">15</div>
+                <div class="label">minutes</div>
+            </div>
+            <div class="duration-option selected" data-duration="30" onclick="selectDuration(this)">
+                <div class="time">30</div>
+                <div class="label">minutes</div>
+            </div>
+            <div class="duration-option" data-duration="60" onclick="selectDuration(this)">
+                <div class="time">60</div>
+                <div class="label">minutes</div>
+            </div>
+            <div class="duration-option" data-duration="120" onclick="selectDuration(this)">
+                <div class="time">120</div>
+                <div class="label">minutes</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 2: Select Team Members -->
+    <div class="card">
+        <h2><span class="step-number">2</span> Select Team Members</h2>
+        <div class="user-search-container">
+            <input type="text" id="userSearch" placeholder="Search by name or email..."
+                   autocomplete="off" oninput="onUserSearch(this.value)" onfocus="onUserSearch(this.value)">
+            <div class="user-search-results" id="searchResults"></div>
+        </div>
+        <div class="selected-users" id="selectedUsers"></div>
+    </div>
+
+    <!-- Step 3: Date Range & Work Hours -->
+    <div class="card">
+        <h2><span class="step-number">3</span> Date Range & Work Hours</h2>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Start Date</label>
+                <input type="date" id="startDate">
+            </div>
+            <div class="form-group">
+                <label>End Date</label>
+                <input type="date" id="endDate">
+            </div>
+            <div class="form-group">
+                <label>Work Start</label>
+                <select id="workStart"></select>
+            </div>
+            <div class="form-group">
+                <label>Work End</label>
+                <select id="workEnd"></select>
+            </div>
+            <div class="form-group">
+                <label>Timezone</label>
+                <select id="timezone">
+                    <option value="Eastern Standard Time">Eastern (ET)</option>
+                    <option value="Central Standard Time">Central (CT)</option>
+                    <option value="Mountain Standard Time">Mountain (MT)</option>
+                    <option value="Pacific Standard Time">Pacific (PT)</option>
+                    <option value="UTC">UTC</option>
+                    <option value="GMT Standard Time">GMT / London</option>
+                    <option value="Central European Standard Time">CET / Berlin</option>
+                    <option value="India Standard Time">IST / India</option>
+                    <option value="AUS Eastern Standard Time">AEST / Sydney</option>
+                </select>
+            </div>
+        </div>
+        <div style="margin-top: 20px; text-align: right;">
+            <button class="btn btn-primary" onclick="findAvailability()" id="findBtn">
+                Find Available Times
+            </button>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="card results-section" id="resultsSection">
+        <div class="results-header">
+            <h2 style="margin-bottom:0;">Available Meeting Times</h2>
+            <button class="btn btn-success" onclick="copyResults()">Copy to Clipboard</button>
+        </div>
+        <div class="results-summary" id="resultsSummary"></div>
+
+        <div class="tab-bar">
+            <div class="tab active" onclick="switchTab('visual')">Visual View</div>
+            <div class="tab" onclick="switchTab('text')">Copy-Paste Text</div>
+        </div>
+
+        <div class="tab-content active" id="tab-visual"></div>
+        <div class="tab-content" id="tab-text">
+            <div class="copy-area" id="copyArea"></div>
+        </div>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <div>Checking calendars...</div>
+    </div>
+
+    <div class="toast" id="toast">Copied to clipboard!</div>
+
+    {% endif %}
+</div>
+
+{% if authenticated %}
+<script>
+    let selectedDuration = 30;
+    let selectedUsers = [];
+    let searchTimeout = null;
+    let lastResults = null;
+
+    // Initialize dates and work hours
+    (function init() {
+        const today = new Date();
+        const nextWeek = new Date(today);
+        nextWeek.setDate(today.getDate() + 7);
+
+        document.getElementById('startDate').value = formatDate(today);
+        document.getElementById('endDate').value = formatDate(nextWeek);
+
+        const startSel = document.getElementById('workStart');
+        const endSel = document.getElementById('workEnd');
+        for (let h = 6; h <= 22; h++) {
+            const label = formatHour(h);
+            startSel.add(new Option(label, h));
+            endSel.add(new Option(label, h));
+        }
+        startSel.value = '9';
+        endSel.value = '17';
+
+        document.addEventListener('click', (e) => {
+            const container = document.querySelector('.user-search-container');
+            if (!container.contains(e.target)) {
+                document.getElementById('searchResults').classList.remove('visible');
+            }
+        });
+    })();
+
+    function formatDate(d) {
+        return d.toISOString().split('T')[0];
+    }
+
+    function formatHour(h) {
+        if (h === 0) return '12:00 AM';
+        if (h < 12) return h + ':00 AM';
+        if (h === 12) return '12:00 PM';
+        return (h - 12) + ':00 PM';
+    }
+
+    function selectDuration(el) {
+        document.querySelectorAll('.duration-option').forEach(o => o.classList.remove('selected'));
+        el.classList.add('selected');
+        selectedDuration = parseInt(el.dataset.duration);
+    }
+
+    function getInitials(name) {
+        return name.split(' ').map(p => p[0]).join('').toUpperCase().slice(0, 2);
+    }
+
+    function onUserSearch(query) {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => fetchUsers(query), 300);
+    }
+
+    async function fetchUsers(query) {
+        const resultsDiv = document.getElementById('searchResults');
+        try {
+            const resp = await fetch(`/api/users?q=${encodeURIComponent(query)}`);
+            const data = await resp.json();
+            if (data.error) throw new Error(data.error);
+
+            const users = data.users.filter(u =>
+                !selectedUsers.some(s => s.mail === (u.mail || u.userPrincipalName))
+            );
+
+            if (users.length === 0) {
+                resultsDiv.innerHTML = '<div style="padding:14px;color:#605e5c;text-align:center">No users found</div>';
+            } else {
+                resultsDiv.innerHTML = users.map(u => `
+                    <div class="user-result-item" onclick='addUser(${JSON.stringify(u).replace(/'/g, "&#39;")})'>
+                        <div class="user-avatar">${getInitials(u.displayName || '?')}</div>
+                        <div class="user-info">
+                            <div class="name">${escapeHtml(u.displayName)}</div>
+                            <div class="email">${escapeHtml(u.mail || u.userPrincipalName || '')}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            resultsDiv.classList.add('visible');
+        } catch (e) {
+            resultsDiv.innerHTML = `<div style="padding:14px;color:red">${escapeHtml(e.message)}</div>`;
+            resultsDiv.classList.add('visible');
+        }
+    }
+
+    function addUser(user) {
+        const email = user.mail || user.userPrincipalName;
+        if (!email || selectedUsers.some(u => u.mail === email)) return;
+
+        selectedUsers.push({
+            displayName: user.displayName,
+            mail: email,
+        });
+
+        renderSelectedUsers();
+        document.getElementById('userSearch').value = '';
+        document.getElementById('searchResults').classList.remove('visible');
+    }
+
+    function removeUser(email) {
+        selectedUsers = selectedUsers.filter(u => u.mail !== email);
+        renderSelectedUsers();
+    }
+
+    function renderSelectedUsers() {
+        const container = document.getElementById('selectedUsers');
+        container.innerHTML = selectedUsers.map(u => `
+            <div class="user-chip">
+                ${escapeHtml(u.displayName)}
+                <span class="remove" onclick="removeUser('${u.mail}')">&times;</span>
+            </div>
+        `).join('');
+    }
+
+    async function findAvailability() {
+        if (selectedUsers.length === 0) {
+            showToast('Please select at least one team member');
+            return;
+        }
+
+        const btn = document.getElementById('findBtn');
+        const overlay = document.getElementById('loadingOverlay');
+        btn.disabled = true;
+        overlay.classList.add('visible');
+
+        try {
+            const resp = await fetch('/api/availability', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    emails: selectedUsers.map(u => u.mail),
+                    duration: selectedDuration,
+                    start_date: document.getElementById('startDate').value,
+                    end_date: document.getElementById('endDate').value,
+                    timezone: document.getElementById('timezone').value,
+                    work_start: parseInt(document.getElementById('workStart').value),
+                    work_end: parseInt(document.getElementById('workEnd').value),
+                }),
+            });
+
+            const data = await resp.json();
+            if (data.error) throw new Error(data.error);
+
+            lastResults = data;
+            renderResults(data);
+        } catch (e) {
+            showToast('Error: ' + e.message);
+        } finally {
+            btn.disabled = false;
+            overlay.classList.remove('visible');
+        }
+    }
+
+    function renderResults(data) {
+        const section = document.getElementById('resultsSection');
+        const visual = document.getElementById('tab-visual');
+        const copyArea = document.getElementById('copyArea');
+        const summary = document.getElementById('resultsSummary');
+
+        const dates = Object.keys(data.available).sort();
+        const totalSlots = dates.reduce((sum, d) => sum + data.available[d].slots.length, 0);
+
+        const participantNames = selectedUsers.map(u => u.displayName).join(', ');
+        summary.innerHTML = `${data.duration}-minute meeting &middot; ${selectedUsers.length} participant(s): ${escapeHtml(participantNames)} &middot; ${dates.length} day(s) with availability`;
+
+        if (dates.length === 0) {
+            visual.innerHTML = `
+                <div class="no-results">
+                    <div style="font-size:48px">&#128197;</div>
+                    <p>No common availability found in the selected date range.<br>Try adjusting the dates, work hours, or meeting duration.</p>
+                </div>
+            `;
+        } else {
+            visual.innerHTML = dates.map(dateKey => {
+                const day = data.available[dateKey];
+                const merged = mergeSlots(day.slots);
+                return `
+                    <div class="day-card">
+                        <div class="day-header">${day.day_name}, ${day.formatted_date}</div>
+                        <div class="day-slots">
+                            ${merged.map(s => `<span class="time-slot">${s.start} - ${s.end}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        copyArea.textContent = data.copyable_text || 'No available times found.';
+        section.classList.add('visible');
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function mergeSlots(slots) {
+        if (!slots.length) return [];
+        const merged = [{ ...slots[0] }];
+        for (let i = 1; i < slots.length; i++) {
+            if (slots[i].start_24 === merged[merged.length - 1].end_24) {
+                merged[merged.length - 1].end = slots[i].end;
+                merged[merged.length - 1].end_24 = slots[i].end_24;
+            } else {
+                merged.push({ ...slots[i] });
+            }
+        }
+        return merged;
+    }
+
+    function switchTab(name) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        event.target.classList.add('active');
+        document.getElementById('tab-' + name).classList.add('active');
+    }
+
+    async function copyResults() {
+        const text = document.getElementById('copyArea').textContent;
+        try {
+            await navigator.clipboard.writeText(text);
+            showToast('Copied to clipboard!');
+        } catch {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('Copied to clipboard!');
+        }
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.add('visible');
+        setTimeout(() => toast.classList.remove('visible'), 2500);
+    }
+
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+</script>
+{% endif %}
+
+</body>
+</html>
